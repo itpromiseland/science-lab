@@ -1,0 +1,113 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>两种右手定则 · 互动科学实验室</title>
+<style>
+*{box-sizing:border-box}body{background:#eff4fa;color:#142e4a;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;max-width:1220px;margin:auto;padding:18px}a{color:#1955bc;text-decoration:none}nav,footer,header{display:flex;gap:9px;flex-wrap:wrap;align-items:center}header{justify-content:space-between}h1{font-size:24px;margin:10px 0}button,nav a{font:inherit;font-weight:550;color:#18344e;border:1px solid #d4e1ef;border-radius:10px;padding:7px 13px;background:white;cursor:pointer}button:hover,nav a:hover{border-color:#296aed}.on{background:#205dea;color:white}main,.pair{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;margin-top:16px}.pair{grid-template-columns:1fr 1fr}article,aside,section{background:white;border-radius:17px;overflow:hidden;min-width:0;border:1px solid #dce6ef}aside,section{padding:19px}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}article{display:flex;flex-direction:column}.view{background:radial-gradient(#173856,#071629);flex:1;min-height:400px;position:relative}canvas{position:absolute}footer{padding:11px}b,small{color:#1c5dc6}h2{font-size:19px;margin:0 0 8px}label{display:block;margin:12px 0}output{float:right;color:#1955bc}input{width:100%;accent-color:#205dea}.box{background:#edf6ff;border-radius:12px;padding:12px;margin:12px 0}p{margin:9px 0}ol{padding-left:22px}summary{cursor:pointer;font-weight:600}details{padding:10px 0;border-top:1px solid #dde6ef}#test{margin-top:16px}#test button{margin:4px}#test p{color:#1955bc}strong{color:#1457ba} @media(max-width:830px){main,.pair{grid-template-columns:1fr}body{padding:10px}button,nav a{font-size:14px;padding:7px}.view{min-height:355px}}
+</style>
+<header><a href="../">← 实验目录</a><small>高中物理　/　电磁学</small></header>
+<h1>两种右手定则</h1><nav><a id=rail href="#induction">03　切割磁感线</a><a id=field href="#field">04　电流的磁场</a></nav>
+<main><article><div class=view><canvas id=plot aria-label="拖动可旋转的三维实验图"></canvas></div><footer><button id=play class=on></button><button id=slow>慢放 ×0.25</button><button onclick="home()">正视</button><button onclick="tilt()">斜视</button><button onclick="init()">重置</button></footer></article>
+<aside><h2 id=title></h2><div id=panel></div><div class=box id=answer></div><div id=hint></div></aside></main>
+<div class=pair id=lesson></div><section id=test></section>
+<script src="../vendor/three.min.js"></script><script>
+const $=s=>document.getElementById(s),c=$('plot'),g=c.getContext('2d'),V=(...a)=>new THREE.Vector3(...a),X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1),blue='#55ddff',yellow='#ffd05a',green='#60efaf',white='#ecf6ff',red='#ff889b';
+let coil,run,rate,t,dir,mag,closed,yaw,pitch,drag,W,H,S,A,R,sig,phase=0;
+function home(){yaw=pitch=0}function tilt(){yaw=-.44;pitch=coil?.76:.46}
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}
+c.onlostpointercapture=()=>drag=null
+c.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-1.57,Math.min(1.57,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]}}
+function xy(v){let p=v.clone().applyAxisAngle(Y,yaw).applyAxisAngle(X,pitch);return [W/2+p.x*S,H/2+6-p.y*S]}
+function label(s,x,y,color=white,size=14){g.fillStyle=color;g.font='bold '+size+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
+function txt(s,v,col,dx=0,dy=0){let [x,y]=xy(v);label(s,x+dx,y+dy,col)}
+function dot(v,r,col){g.fillStyle=col;g.beginPath();g.arc(...xy(v),r,0,7);g.fill()}
+function line(a,b,col,width=2,arrow=false){let [x,y]=xy(a),[u,v]=xy(b);g.strokeStyle=g.fillStyle=col;g.lineWidth=width;g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();if(!arrow)return
+if(Math.hypot(x-u,y-v)<8){label(b.clone().sub(a).applyAxisAngle(Y,yaw).applyAxisAngle(X,pitch).z>0?'⊙':'⊗',u,v+6,col,20);return}
+let h=Math.atan2(v-y,u-x);g.beginPath();g.moveTo(u,v);for(let j of [-.47,.47])g.lineTo(u-12*Math.cos(h+j),v-12*Math.sin(h+j));g.fill()}
+function slider(name,id,min,max,step,value,unit){return '<label>'+name+'<output id="'+id+'o"></output><input id="'+id+'" type=range min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'" data-unit="'+unit+'"></label>'}
+function buttons(){$('play').textContent=run?'Ⅱ 暂停':'▶ 继续';$('slow').className=rate===1?'':'on'}
+$('play').onclick=()=>{run=!run;buttons()};$('slow').onclick=()=>{rate=rate===1?.25:1;buttons()}
+function init(){coil=location.hash==='#field';dir=1;mag=1;closed=true;rate=1;t=0;run=true;buttons();coil?tilt():home()
+$('rail').className=coil?'':'on';$('field').className=coil?'on':''
+$('title').textContent=coil?'右手螺旋定则（安培定则）':'右手定则（动生电流）'
+$('panel').innerHTML='<button id=reverse></button> '+(coil?'<button onclick="yaw=0;pitch=Math.PI/2">从上往下看</button>'+slider('电流 I','a',0,10,.5,5,' A')+slider('距导线 r','r',1,6,.5,2,' cm'):'<button id=flip></button> <button id=toggle></button>'+slider('磁感应强度 B','a',0,2,.1,.5,' T')+slider('导体棒速率 v','r',0,6,.5,4,' m/s'))
+$('reverse').onclick=()=>{dir*=-1;t=0;update()}
+if(!coil){$('flip').onclick=()=>{mag*=-1;update()};$('toggle').onclick=()=>{closed=!closed;update()}}
+$('panel').oninput=update;study();update()}
+function update(){
+for(let e of document.querySelectorAll('input'))$(e.id+'o').textContent=e.value+e.dataset.unit
+A=+$('a').value;R=+$('r').value;sig=dir*mag
+$('reverse').textContent=(coil?'电流 ':'运动 ')+(coil?(dir>0?'向上':'向下'):(dir>0?'向右':'向左'))+' ⇄'
+let fmt=x=>+x.toPrecision(4)
+if(coil){
+$('answer').innerHTML='<b>右侧 P 点　B = '+fmt(20*A/R)+' μT</b><br>'+(A?'正视时磁场'+(dir>0?'向里 ⊗':'向外 ⊙')+'<br>从上往下看，磁场沿'+(dir>0?'逆':'顺')+'时针方向。':'无电流，导线产生的磁场为零。')
+$('hint').innerText='右手握住长直导线，拇指沿黄色电流方向，弯曲的四指沿蓝色磁场方向。P 点是固定在导线右侧方向的观察点。'
+}else{
+$('flip').textContent='磁场 '+(mag>0?'向里 ⊗':'向外 ⊙');$('toggle').textContent=closed?'电路闭合 ⇄':'电路断开 ⇄'
+let E=A*R*.5
+$('answer').innerHTML='<b>电动势大小　'+fmt(E)+' V<br>电流大小　'+fmt(closed?E/2:0)+' A</b><br>'+(!E?'没有动生电动势。':closed?'棒内电流'+(sig>0?'向上 ↑':'向下 ↓'):'开路无持续电流，'+(sig>0?'上':'下')+'端电势较高。')
+$('hint').innerText='棒长 0.50 m，闭合时总电阻 2 Ω。正视图中，⊗ 指向屏内，⊙ 指向屏外。棒到达边界后回到起点重复演示。'
+}}
+function rails(){
+let x=dir*((t*.11*R)%1-.5)*3.6
+if(A)for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)line(V(i,j,.43*mag),V(i,j,-.43*mag),blue,1.6,true)
+for(let y of [-1.45,1.45])line(V(-2.6,y),V(2.6,y),'#9fbbd1',6)
+let L=y=>V(-2.6,y)
+line(L(-1.45),L(-.72),white,3);line(L(-.72),L(.15),'#ef9c62',10);line(L(.15),L(.55),white,3);line(L(.55),V(closed?-2.6:-3.06,1.12),yellow,3);line(L(1.12),L(1.45),white,3);txt('R',L(-.24),white,-16)
+line(V(x,-1.56),V(x,1.56),'#b67236',12)
+if(R){line(V(x,1.88),V(x+dir*.87,1.88),green,3,true);txt('v',V(x,1.88),green,-dir*12,4)}
+if(A*R&&closed){
+line(V(x,-.75*sig),V(x,.75*sig),yellow,4,true);txt('I',V(x,.35*sig),yellow,14,0)
+for(let y of [-1,1]){let mid=(x-2.6)/2;line(V(mid+.29*y*sig,y*1.45),V(mid-.29*y*sig,y*1.45),yellow,3,true)}
+for(let i=0;i<4;i++)dot(V(x,((t*A*R*.15+i/4)%1-.5)*2.9*sig),3,yellow)
+}else if(A*R){txt('+',V(x,1.28*sig),red,17);txt('−',V(x,-1.28*sig),blue,17)}
+}
+function circles(){
+let point=(radius,h)=>V(radius*Math.cos(h),0,-radius*Math.sin(h))
+let r=.65+R*.32
+if(A)for(let rad of [ .97,1.61,2.25,r]){
+let color=rad===r?blue:'#387690'
+for(let i=0;i<96;i++)line(point(rad,i*Math.PI/48),point(rad,(i+1)*Math.PI/48),color,rad===r?2.5:1)
+for(let i=0;i<4;i++){let h=i*Math.PI/2+.32;line(point(rad,h-dir*.22),point(rad,h),color,2,true)}
+dot(point(rad,t*dir*.9),3,color)}
+line(V(0,-2.32),V(0,2.32),'#ce8245',12)
+if(A){line(V(0,-1.65*dir),V(0,1.65*dir),yellow,4,true);txt('I',V(0,1.65*dir),yellow,-14,-6)}
+let p=point(r,0);line(V(),p,white,1);dot(p,5,white);txt('P',p,white,14,5)
+if(A){line(p,V(r,0,-dir*1.15),blue,3,true);txt('B',V(r,0,-dir*1.15),blue,12,-10)}
+}
+let prev=performance.now()
+function paint(now){if(run)t+=Math.min(.06,(now-prev)/1000)*rate;prev=now;W=c.clientWidth;H=c.clientHeight;let d=Math.min(devicePixelRatio,2);if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);S=Math.min(W/7.2,(H-86)/5.35)
+label(coil?'黄色 I 电流　 ·　 蓝色 B 磁场':'绿色 v 运动　 ·　 蓝色 B 磁场　 ·　 黄色 I 电流',W/2,28,white,13)
+coil?circles():rails();label('拖动旋转视角　·　方向描述以正视图为准',W/2,H-15,'#aec9e0',12);requestAnimationFrame(paint)}
+function study(){
+$('lesson').innerHTML=(coil?
+`<section><small>读图 · 右手握拳</small><h2>电流向上，为什么右侧磁场向里？</h2>
+<p>把右手拇指竖直向上，想象握住橙色导线。四指在导线右侧伸向屏内，在左侧绕向屏外。蓝色圆环上的箭头表示磁场方向，每一点的磁场都沿圆的切线。</p>
+<p>点「从上往下看」，电流朝向你，磁场逆时针绕行。换到另一端看，顺逆时针就会对调。蓝色亮点只提示绕行方向，不代表电荷在磁场线上跑。</p>
+<div class=box>记忆方法：拇指指电流，弯曲的四指指磁场。</div>
+<p>弯成螺线管时，换成四指沿线圈电流方向弯曲，拇指指向管内磁场方向，也指向 N 极。</p></section>
+<section><small>例题 04 · 长直导线</small><h2>换到导线左边，磁场方向变吗？</h2>
+<p>一根竖直长直导线通有 5 A 向上的电流。正视时，P 点在导线右侧 2 cm 处，Q 点在左侧同样距离处。比较两点的磁场。</p>
+<ol><li>拇指向上，四指环绕导线。P 点磁场向里 ⊗，Q 点磁场向外 ⊙。</li><li>两点离导线一样远，磁场大小相等，方向相反。</li></ol>
+<details><summary>拓展计算 · 为什么显示 50 μT？</summary>忽略其他磁场，空气中按无限长直导线近似。r = 0.02 m，B ≈ μ₀I/(2πr) ≈ 2 × 10⁻⁷ × 5 / 0.02 T = 50 μT。距离加倍，磁场减半。</details>
+<button class=on onclick="example()">载入例题并俯视 ↑</button></section>`:
+`<section><small>读图 · 右手伸平</small><h2>棒向右运动，电流往哪走？</h2>
+<p>右手拇指与四指垂直并处在同一平面。让磁感线穿入掌心，拇指指向棒的运动方向，四指就指向闭合电路中棒内的感应电流方向。</p>
+<p>正视时，磁场向里、棒向右，正电荷受到向上的磁力。金属里的电子向下偏转，所以约定电流向上。只反转运动或磁场中的一个，电流反向。</p>
+<div class=box>本实验中棒、速度、磁场彼此垂直。动生电动势大小 E = BLv，闭合时 I = E/R。</div>
+<p>断开左侧开关，电荷仍会短暂分离，两端有电势差，但没有持续电流。忽略自感和接触电阻。</p></section>
+<section><small>例题 03 · 切割磁感线</small><h2>磁场向里，棒向右，电流多大？</h2>
+<p>长 0.50 m 的棒以 4.0 m/s 向右滑动，匀强磁场垂直屏幕向里，B = 0.50 T，闭合回路总电阻为 2.0 Ω。</p>
+<ol><li>用右手定则，掌心朝向自己，拇指向右，四指向上。棒内电流从下端流向上端。</li><li>求电动势。E = 0.50 × 0.50 × 4.0 V = 1.0 V。</li><li>求电流。I = 1.0 V ÷ 2.0 Ω = 0.50 A。正视整个回路，电流逆时针流动。</li></ol>
+<p><b>再想一步</b>　棒保持运动，断开开关，哪端电势高？试着点击「电路闭合」看正负号。</p>
+<button class=on onclick="example()">载入例题并正视 ↑</button></section>`)
+let qs=coil?[
+['直导线电流向下，正视图中右侧磁场朝哪？','向里','向外',1,'拇指向下，右侧四指朝向自己。'],
+['从上往下看，电流向上，磁场如何绕行？','逆时针','顺时针',0,'电流朝向观察者，拇指指向自己，四指逆时针弯曲。'],
+['电流不变，观察距离从 2 cm 增至 4 cm，磁场大小怎样变？','减半','加倍',0,'长直导线的磁场大小与距离成反比。']]:
+[['磁场向里，棒向左，闭合时棒内电流方向？','向上','向下',1,'磁场不变，拇指改向左，四指向下。'],
+['磁场和运动方向同时反转，闭合回路电流方向如何变化？','不变','反向',0,'只反转其中一个会反向，两次反向后恢复。'],
+['棒仍在切割磁感线，开关断开后哪一项为零？','电动势','持续电流',1,'棒内仍有电荷分离，但电路不通，无法形成持续电流。']]
+$('test').innerHTML='<h2>随堂自测 · '+(coil?'握拳判磁场':'伸手判电流')+'</h2><p>两种右手定则的拇指含义不同。切割磁感线时指运动，握住直导线时指电流。判断电荷或导线的受力方向则用<a href="../magnet/#particle">左手定则</a>。</p>'
+qs.forEach(([q,a,b,key,why],i)=>{let el=document.createElement('div');el.innerHTML='<b>'+(i+1)+'　'+q+'</b><br><button>'+a+'</button><button>'+b+'</button><p aria-live="polite"></p>';el.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{el.querySelector('p').textContent=(key===j?'答对了。':'再想想。')+why});$('test').append(el)})}
+function example(){init();if(coil){yaw=0;pitch=Math.PI/2}run=false;buttons();$('plot').scrollIntoView({block:'center'})}
+window.onhashchange=init;init();requestAnimationFrame(paint)
+</script></html>

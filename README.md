@@ -6,6 +6,8 @@
 | --- | --- |
 | [安培力](https://itpromiseland.github.io/science-lab/magnet/#wire) | 分别反转电流和磁场，判断受力方向 |
 | [洛伦兹力](https://itpromiseland.github.io/science-lab/magnet/#particle) | 比较正负电荷，观察直线、圆周和螺旋运动 |
+| [右手定则](https://itpromiseland.github.io/science-lab/right/#induction) | 观察导体棒切割磁感线时的电动势与电流 |
+| [右手螺旋定则](https://itpromiseland.github.io/science-lab/right/#field) | 观察长直导线周围的磁场 |
 
 使用支持 WebGL 的浏览器。拖动旋转视角，滚轮缩放。实验假设磁场均匀，忽略其他力。粒子轨迹自动缩放，比较半径时请读取数值。
 
