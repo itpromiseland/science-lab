@@ -1,0 +1,100 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>从洛伦兹力到电磁感应 · 互动科学实验室</title>
+<style>
+*{box-sizing:border-box}body{max-width:1200px;margin:auto;padding:20px;background:#eff4fa;color:#162f4b;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}a,b,small{color:#205bca;text-decoration:none}header,nav,footer,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}h1{font-size:clamp(22px,4vw,30px);margin:10px 0}h2{font-size:19px;margin:0 0 8px}button{font:inherit;font-weight:550;border-radius:10px;border:1px solid #cfddee;background:white;color:inherit;padding:8px 12px;cursor:pointer}button:hover{border-color:#3169df}button.on{background:#1c5cd7;color:white}nav button{flex:1}main,.pair{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;margin-top:15px}.pair{grid-template-columns:1fr 1fr}article,aside,section{background:white;border:1px solid #dbe5f1;border-radius:18px;overflow:hidden}article{display:flex;flex-direction:column}aside,section,footer,#desc{padding:17px}footer{justify-content:flex-start;padding-bottom:0}.stage{background:radial-gradient(#173c59,#09192f);display:flex;align-items:center;flex:1}svg{width:100%;display:block}svg text{font-size:19px;font-weight:600;text-anchor:middle}label{display:block;margin-top:14px}input{width:100%;accent-color:#205bca}output{float:right;color:#205bca}.box{background:#edf5ff;padding:13px;border-radius:12px;margin:10px 0}p{margin:9px 0}ol{padding-left:21px}#quiz{margin-top:16px}#quiz button{margin:4px}#quiz p{color:#174eaa}#desc{min-height:94px}#sw{width:100%;margin-top:9px} @media(max-width:850px){main,.pair{grid-template-columns:1fr}body{padding:10px}nav{display:grid;grid-template-columns:1fr 1fr}button{font-size:14px;padding:7px}svg text{font-size:23px}footer{padding:10px 9px 0}}
+</style>
+<header><a href="../">← 实验目录</a><small>05　/　电磁学综合实验</small></header>
+<h1>从洛伦兹力到电磁感应</h1>
+<nav id=steps><button>① 移动金属棒</button><button>② 观察电荷分离</button><button>③ 闭合回路</button><button>④ 判断安培力</button></nav>
+<main><article>
+<div class=stage><svg viewBox="0 0 680 424" role=img aria-label="金属棒沿水平导轨运动，棒内电子偏移，闭路后电流流过左侧电阻">
+<defs><pattern id=pat width="74" height="66" patternUnits="userSpaceOnUse"><text id=mark x="36" y="40" fill="#5ee1ff" opacity=".45">⊗</text></pattern></defs>
+<rect width="680" height="424" fill="url(#pat)"/>
+<text x="106" y="34" fill="#66e0ff" id=mag></text>
+<path d="M632 86H92V135M92 192V230M92 290V340H632" stroke="#adc5da" fill="none" stroke-width="8" stroke-linecap="round"/>
+<rect x="80" y="228" width="24" height="64" rx="5" fill="#f19660"/><text x="52" y="267" fill="white">R</text>
+<path id=lever stroke="#ffd669" stroke-width="6" stroke-linecap="round"/><circle cx="92" cy="135" r="6" fill="white"/><circle cx="92" cy="192" r="6" fill="white"/>
+<path id=current stroke="#ffcf58" stroke-width="5" stroke-dasharray="7 20" fill="none"/>
+<g id=bar>
+<rect x="-22" y="74" width="44" height="278" rx="10" fill="#93532d" stroke="#ffba74" stroke-width="3"/>
+<g id=electrons></g>
+<g id=pol fill="#fff"><text id=topQ x="-45" y="116"></text><text id=bottomQ x="-45" y="325"></text></g>
+<g id=vel fill="#5bf1ae"><path d="M0 47H77V39L98 50L77 61V53H0Z"/></g><text y="34" id=vt fill="#5bf1ae">v</text>
+<g id=amp fill="#ff7498"><path d="M0 210H86V201L110 214L86 227V218H0Z"/></g><text id=ft y="371" fill="#ff91ab">F 安</text>
+<g id=ia fill="#ffd15f"><path d="M49 272V165H39L52 142L65 165H55V272Z"/></g><text id=it x="78" y="218" fill="#ffd15f">I</text>
+<g id=ea fill="#97e9ff"><path d="M-55 155V258H-64L-52 279L-40 258H-49V155Z"/></g><text id=et x="-78" y="219" fill="#97e9ff">e⁻</text>
+</g>
+<text id=caption x="340" y="408" fill="white"></text></svg></div>
+<footer><button id=play class=on></button><button id=slow>慢放 ×0.25</button><button id=next>下一步 →</button><button onclick="reset()">重置</button></footer><div id=desc></div>
+</article>
+<aside><h2>实验条件</h2><div class=row><button id=reverse></button><button id=flip></button></div><button id=sw></button>
+<label>磁感应强度 B <output id=bo></output><input id=b type=range min=0 max=2 step=.1 value=.5></label>
+<label>棒的速率 v <output id=vo></output><input id=v type=range min=0 max=6 step=.5 value=4></label>
+<label>总电阻 R <output id=ro></output><input id=r type=range min=1 max=10 step=.5 value=2></label>
+<div id=result class=box></div><small>棒长 0.50 m，外力维持匀速。忽略摩擦、自感和棒、导轨的电阻。箭头表示方向，动画速度和电子位移为示意，棒到边界后循环演示。</small></aside></main>
+<div class=pair><section><small>读图 · 为什么会用到两只手？</small><h2>先看一个电子，再看整根棒</h2>
+<p><b>左手判电子受力。</b> 棒向右，磁场向里。电子随棒向右运动，因带负电，四指指向左，拇指向下。电子向下端聚集，上端因缺少电子而带正电。</p>
+<p><b>右手判感应电流。</b> 让磁感线穿入右手掌心，拇指向右，四指向上。开路时，电荷分离产生的电场最终平衡沿棒的磁力。闭路后，电子沿棒向下漂移，约定电流向上。</p>
+<p><b>左手判棒受力。</b> 四指沿电流向上，磁感线穿入掌心，拇指向左。这个阻力来自电子沿棒漂移时受到的磁力传给导体。闭路时电流和安培力同时存在，第三步暂时隐藏力箭头，方便先猜方向。</p>
+</section>
+<section><small>例题 05 · 能量从哪里来？</small><h2>让棒保持匀速，需要多大的拉力？</h2>
+<p>磁场垂直屏幕向里，B = 0.50 T。长 0.50 m 的棒以 4.0 m/s 向右滑动，闭合回路总电阻为 2.0 Ω。</p>
+<ol><li>电动势 E = BLv = 1.0 V。</li><li>电流 I = E/R = 0.50 A，棒内向上。</li><li>安培力 F = BIL = 0.125 N，向左。匀速时合力为零，拉力为 0.125 N，向右。</li><li>拉力功率 Fv = 0.50 W，恰好等于电阻发热功率 I²R。电能来自外力做功。</li></ol>
+<button class=on id=example>载入例题并看图 ↑</button>
+<p class=box>只反转磁场，电流随之反向，安培力仍然向左。试着反转运动方向，看看哪两个箭头一起改变。</p></section></div>
+<section id=quiz><h2>反推运动方向 · 先判断条件够不够</h2>以下各题均从正面观察，金属棒竖直，只有来自运动的感应电流，除非题目另有说明。没有外接电源时，棒在恒定匀强磁场中运动。</section>
+<script>
+const $=id=>document.getElementById(id),set=(id,s)=>$(id).textContent=s,attr=(id,key,val)=>$(id).setAttribute(key,val),show=(id,on)=>$(id).style.display=on?'':'none',fmt=n=>+n.toPrecision(4)
+let step,d,m,auto,run,speed,phase,age,flow,B,V,R,I,E,F,s
+for(let i=0;i<6;i++)$('electrons').innerHTML+='<g id="e'+i+'"><circle r="10" fill="#9beaff"/><path d="M-5 0H5" stroke="#123c5d" stroke-width="2"/></g>'
+function reset(){d=m=1;step=0;phase=age=flow=0;auto=run=true;speed=1;$('b').value=.5;$('v').value=4;$('r').value=2;update()}
+function select(i){step=i;age=0;auto=false;run=true;update()}
+function update(){
+B=+$('b').value;V=+$('v').value;R=+$('r').value;s=d*m;E=B*.5*V;I=step>=2?E/R:0;F=B*.5*I
+let up=s>0,right=d>0,into=m>0
+set('bo',B+' T');set('vo',V+' m/s');set('ro',R+' Ω')
+set('reverse','运动'+(right?'向右':'向左')+' ⇄');set('flip','磁场'+(into?'向里':'向外')+' ⇄')
+set('sw',step<2?'当前开路 · 点击闭合':'当前闭路 · 点击断开')
+set('play',run?'Ⅱ 暂停':'▶ 继续');set('next',step===3?'重播全过程':'下一步 →')
+$('slow').className=speed===1?'':'on'
+Array.from($('steps').children).forEach((el,i)=>el.className=i===step?'on':'')
+set('mark',B?(into?'⊗':'⊙'):'');set('mag',B?(into?'⊗ B 向里':'⊙ B 向外'):'B = 0')
+attr('lever','d',step<2?'M92 192L48 139':'M92 192V135')
+for(let id of ['current','ia','it'])show(id,I>0)
+for(let id of ['amp','ft'])show(id,F>0&&step===3)
+for(let id of ['vel','vt'])show(id,V>0)
+for(let id of ['ea','et'])show(id,I>0)
+show('pol',step===1&&E>0);set('topQ',up?'+':'−');set('bottomQ',up?'−':'+')
+attr('vel','transform','scale('+d+' 1)');attr('amp','transform','translate(0 150) scale('+(-d)+' 1)');attr('vt','x',d*48);attr('ft','x',-d*126)
+for(let id of ['ia','ea'])attr(id,'transform',up?'':'translate(0 426) scale(1 -1)')
+set('caption',!E?'无动生电动势':step===0?'绿色 v　棒与电子一起运动':step===1?'开路　·　两端有电势差，无持续电流':step===2?'蓝色 e⁻ 与黄色 I 方向相反':'粉色安培力与绿色速度方向相反')
+let txt=['观察浅蓝色电子，它们跟着棒一起向'+(right?'右':'左')+'运动。先猜猜哪一端会积累电子。','电子沿棒向'+(up?'下':'上')+'端偏移并达到平衡。'+(up?'上':'下')+'端电势高，开路电压为 '+fmt(E)+' V。','闭合开关，棒内电子向'+(up?'下':'上')+'漂移，约定电流向'+(up?'上':'下')+'。现在用左手判断棒受到的力。','安培力向'+(right?'左':'右')+'，阻碍运动。要保持匀速，需向'+(right?'右':'左')+'施加 '+fmt(F)+' N 的拉力。']
+$('desc').innerHTML='<b>'+(auto?'自动分步':'当前步骤')+'　</b>'+(!E?'磁场或速度为零，切割产生的电动势、电流和安培力都为零。':txt[step])
+$('result').innerHTML='E = BLv = <b>'+fmt(E)+' V</b><br>I = <b>'+fmt(I)+' A</b><br>F 安 = '+(step===2&&I?'下一步揭晓':'<b>'+fmt(F)+' N</b>')+'<br>发热功率 = <b>'+fmt(I*I*R)+' W</b>'
+}
+Array.from($('steps').children).forEach((el,i)=>el.onclick=()=>select(i))
+$('play').onclick=()=>{run=!run;update()};$('slow').onclick=()=>{speed=speed===1?.25:1;update()}
+$('next').onclick=()=>{if(step<3)select(step+1);else{auto=run=true;age=phase=step=0;update()}}
+$('reverse').onclick=()=>{d=-d;phase=(1-phase)%1;age=0;update()};$('flip').onclick=()=>{m=-m;age=0;update()}
+$('sw').onclick=()=>select(step<2?3:1)
+for(let id of ['b','v','r'])$(id).oninput=update
+$('example').onclick=()=>{reset();select(3);document.querySelector('main').scrollIntoView({block:'start'})}
+let last=performance.now()
+function animate(now){
+let dt=run?Math.min(.08,(now-last)/1000)*speed:0;last=now;age+=dt
+if(auto&&age>=4){age=0;step++;if(step===3)auto=false;update()}
+phase=(phase+dt*V/64)%1;flow+=dt*I*s*1.2
+let x=250+264*(d===1?phase:1-phase)
+attr('bar','transform','translate('+x+' 0)')
+attr('current','d','M'+x+' 340 V86 H92 V340 Z');attr('current','stroke-dashoffset',-flow*60)
+for(let i=0;i<6;i++){let z=I?((i+.5)/6+flow/6+1000)%1:(i+.5)/6
+let off=step===1&&E?s*9*Math.min(1,age/.85):0
+attr('e'+i,'transform','translate(0 '+(90+246*z+off)+')')}
+requestAnimationFrame(animate)}
+reset();requestAnimationFrame(animate)
+const questions=[
+['棒只能水平运动，磁场向里，棒内感应电流向上。棒向哪边运动？','向左','向右',1,'右手掌心朝向自己，四指向上，拇指向右。'],
+['棒只能水平运动，磁场向外，棒内感应电流仍向上。棒向哪边运动？','向左','向右',0,'磁场反向而电流不变，拇指也必须反向。'],
+['若电流由外接电源提供，知道电流和磁场方向，能确定棒的运动方向吗？','能','不能',1,'可以判断安培力，但棒可能被固定，也可能因初速度或其他外力而向不同方向运动。'],
+['若棒还可以沿磁场运动，仅凭感应电流和磁场方向，能确定完整速度方向吗？','能','不能',1,'沿磁场的速度分量不会产生动生电动势。即使水平切割方向确定，沿磁场的分量仍未知。']]
+questions.forEach(([q,a,b,k,why],i)=>{let el=document.createElement('div');el.innerHTML='<hr style="border:0;border-top:1px solid #dde7f2"><b>'+(i+1)+'　'+q+'</b><br><button>'+a+'</button><button>'+b+'</button><p aria-live="polite"></p>';el.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>{el.querySelector('p').textContent=(k===j?'答对了。':'再想想。')+why});$('quiz').append(el)})
+</script></html>
