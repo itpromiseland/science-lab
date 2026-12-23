@@ -16,7 +16,23 @@
 <p>先让磁感线穿入左手掌心，四指指向约定电流方向，拇指与四指垂直，指向受力方向。</p><small>示意图把磁场转到垂直屏幕向里（⊗），只画垂直于磁场的运动分量。平行分量不产生磁力。</small></dialog>
 <dialog id=quiz><div class=row><b id=count></b><button onclick="quiz.close()">关闭</button></div><h3 id=question></h3><div id=answers></div><p id=why></p><button class=on id=next>下一题 →</button></dialog>
 <script src="../vendor/three.min.js"></script><script>
-const T=THREE,V=(...a)=>new T.Vector3(...a),scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,5,-5,.01,100),r=new T.WebGLRenderer({alpha:true,antialias:true});
+function renderer(){
+try{return new T.WebGLRenderer({alpha:true,antialias:true})}catch{
+const c=document.createElement('canvas'),ctx=c.getContext('2d')
+return {domElement:c,setPixelRatio(){},setSize(w,h){c.width=w;c.height=h},render(){
+cam.updateMatrixWorld();scene.updateMatrixWorld();let W=c.width,H=c.height;ctx.clearRect(0,0,W,H)
+function pt(u){let a=u.clone().applyMatrix4(group.matrixWorld).project(cam);return [(1+a.x)*W/2,(1-a.y)*H/2]}
+function line(u,v,color,width=1,arrow=false,text=''){let [x,y]=pt(u),[X,Y]=pt(v),angle=Math.atan2(Y-y,X-x);ctx.strokeStyle=ctx.fillStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();if(arrow){ctx.beginPath();ctx.moveTo(X,Y);for(let delta of [-.42,.42])ctx.lineTo(X-13*Math.cos(angle+delta),Y-13*Math.sin(angle+delta));ctx.fill()}ctx.font='bold 16px Arial';ctx.fillText(text,X+5,Y-4)}
+function dot(v,color,size){ctx.fillStyle=color;ctx.beginPath();ctx.arc(...pt(v),size,0,7);ctx.fill()}
+function arrow2(o,color,len,name){if(o.visible)line(o.position,o.position.clone().addScaledVector(V(0,1,0).applyQuaternion(o.quaternion),len),color,3,true,name)}
+fields.forEach((o,i)=>{if(o.visible)line(o.position,o.position.clone().negate().setX(o.position.x).setZ(o.position.z),'#56ceff88',1.5,true,i===0?'B':'')})
+if(!m){line(V(-2.8*h,-2.8*k,0),V(2.8*h,2.8*k,0),'#bb7336',13);dots.forEach(o=>{if(o.visible)dot(o.position,'#ffe59e',3)})}
+else{let prev;for(let i=0;i<Math.min(241,path.geometry.drawRange.count);i++){let u=V().fromBufferAttribute(path.geometry.attributes.position,i).add(path.position);if(prev)line(prev,u,'#55f4ae',2);prev=u}dot(ball.position,s>0?'#ff7896':'#699aff',9)}
+arrow2(D,m?'#55f4ae':'#ffcf44',m?1.42:3.13,m?'v':'I');arrow2(F,'#ff547e',m?1.42:2.55,'F')
+ctx.fillStyle='#a7c6dd';ctx.font='12px sans-serif';ctx.fillText('兼容模式',16,55)
+}}}}
+
+const T=THREE,V=(...a)=>new T.Vector3(...a),scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,5,-5,.01,100),r=renderer();
 r.setPixelRatio(Math.min(2,devicePixelRatio));stage.append(r.domElement);
 let m=0,t=0,run=true,speed=1,yaw,pitch,zoom,drag,B,I,v,mass,a,s,d,h,k,omega,scale,orbit,drift;
 function home(){yaw=.58;pitch=.42;zoom=1}
