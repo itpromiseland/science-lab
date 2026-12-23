@@ -1,0 +1,104 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>力偶、力矩与直流电动机 · 互动科学实验室</title>
+<style>
+*{box-sizing:border-box}body{max-width:1180px;margin:auto;padding:18px;background:#eff4fa;color:#17304c;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}a,b,small,output{color:#185cc8;text-decoration:none}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:clamp(22px,4vw,31px);margin:12px 0}h2{font-size:19px;margin:0 0 7px}p{margin:8px 0}button{background:white;color:inherit;border:1px solid #cdddea;font:inherit;cursor:pointer;border-radius:10px;padding:7px 12px}button:hover{border-color:#2062d5}.on{background:#205ed5;color:white}section,article,aside{background:white;border-radius:17px;border:1px solid #dae3ee;padding:17px;min-width:0}main,.pair{display:grid;grid-template-columns:minmax(0,1fr) 326px;gap:14px;margin-top:14px}.pair{grid-template-columns:1fr 1fr}article{overflow:hidden;padding:0;display:flex;flex-direction:column}.stage{background:radial-gradient(#193c5c,#08162a);display:grid;align-items:center;flex:1}canvas{width:100%;display:block}footer{padding:12px;justify-content:flex-start}#why{padding:0 15px 14px;min-height:68px}label{display:block;margin:10px 0}output{float:right}input{width:100%;accent-color:#205ed5;display:block;margin:9px 0}.box{background:#ecf5ff;padding:12px;border-radius:12px;margin:12px 0}strong{font-size:20px;color:#1657bc}details,#quiz{margin-top:14px}summary{cursor:pointer;font-weight:bold}dl{display:grid;grid-template-columns:auto 1fr;gap:10px 15px}dt{color:#1657bc;font-weight:600}dd{margin:0}#quiz button{margin:5px}#quiz p{color:#2059ad}#quiz div{border-top:1px solid #dce4ed;padding-top:12px}#switcher{width:100%} @media(max-width:850px){main,.pair{grid-template-columns:1fr}body{padding:10px}button{font-size:14px;padding:7px}.row{justify-content:flex-start}section,aside{padding:14px}}
+</style>
+<header><a href="../">← 实验目录</a><small>06　/　力学 × 电磁学</small></header>
+<h1>力偶、力矩与直流电动机</h1>
+<section><b>先想象推一扇门</b>　门轴不动，手离门轴越远，垂直推门越省力。力使门绕轴转动的作用用<b>力矩</b>衡量。再用双手一推一拉转方向盘，两股等大反向的力沿不同平行线作用，就组成了<b>力偶</b>。<a href="#terms">查看力学词汇 ↓</a></section>
+<main><article><div class=stage><canvas width=1440 height=1020 id=plot aria-label="沿转轴观察电动机，线圈两侧电流和安培力随换向器同步改变"></canvas></div>
+<footer><button id=play class=on>Ⅱ 暂停</button><button id=slow>慢放 ×0.25</button><button id=step>转过 15°</button><button onclick="reset()">重置</button></footer>
+<div id=why></div></article>
+<aside><h2>实验条件</h2>
+<button id=switcher class=on>分裂环换向器 · 开启</button>
+<div class=row style="margin-top:9px"><button id=rev>反接电源</button><button id=flip>对调磁极</button></div>
+<label>磁感应强度 B <output id=bo></output><input id=b type=range min=0 max=1 step=.05 value=.5></label>
+<label>电流大小 I <output id=io></output><input id=i type=range min=0 max=4 step=.1 value=2></label>
+<label>线圈匝数 N <output id=no></output><input id=n type=range min=1 max=20 value=10></label>
+<label>A 边转角 φ <output id=ao></output><input id=ang type=range min=0 max=360 step=1 value=0></label>
+<small>拖动转角会暂停并清零转速。0° 时 A 在最右侧，逆时针为正。</small>
+<div class=box id=values></div>
+<div class=row><button onclick="freeze(0)">最大力矩</button><button onclick="freeze(90)">死点</button></div></aside></main>
+<div class=pair><section><small>读图 · 沿转轴看线圈</small><h2>合力为零，为什么还能转？</h2>
+<p>两个圆点 A、C 代表矩形线圈伸向屏幕深处的两条长边。⊙ 表示电流朝你，⊗ 表示电流远离你。橙线表示线圈端边，中心 O 是转轴。</p>
+<p>红蓝色标记磁极方向，B 调到零时磁场关闭。初始磁场向右，A 边电流向外，用左手定则判断，A 受力向上，C 受力向下。两力合力为零，绕 O 的力矩却都沿逆时针方向。</p>
+<div class=box>单个力的力矩大小 M₁ = Fℓ，ℓ 是轴心到力的作用线的垂直距离。两条竖直虚线之间的水平距离 d 是力偶臂。这里 ℓ = d/2，合力矩大小 M = 2Fℓ = Fd。</div>
+<p>当 A、C 在同一竖线上时，两力共线，力偶臂为零。即使还有安培力，转动作用也为零。</p></section>
+<section><small>对照实验 · 先猜再试</small><h2>为什么每半圈都要换向？</h2>
+<p>内圈两段铜片随线圈转动，左右电刷固定。每过一个死点，铜片接触的电刷互换，A、C 电流同时反向，电磁力矩继续沿原方向。线圈靠惯性越过死点。</p>
+<div class=row><button onclick="compare(true)">有换向器，从 0° 启动</button><button onclick="compare(false)">固定电流，从 0° 启动</button></div>
+<p>第二种接法用滑环保持线圈内电流方向不变。越过 90° 后力矩反向，线圈在阻尼作用下往复摆动，逐渐停止。再试试从死点静止启动。</p>
+<button onclick="reset();freeze(90);running=true;sync();focusLab()">从死点启动</button>
+<p><small>简化模型采用恒定电流、匀强磁场、瞬时换向和线性阻尼。死点取换向前一侧的电流示意。忽略反电动势和电刷间隙，转速仅供比较。实际电机常用多组线圈错开死点。</small></p></section></div>
+<div class=pair><section><small>例题 06 · 力矩计算</small><h2>线圈转过 60°，力矩还剩多少？</h2>
+<p>10 匝线圈的长边 L = 0.20 m，宽 w = 0.10 m，B = 0.50 T，I = 2.0 A。长边始终垂直磁场。</p>
+<p>① 每侧合力 F = NBIL = 2.0 N。</p>
+<p>② 0° 时 d = w，M = 2.0 × 0.10 = 0.20 N·m。</p>
+<p>③ 60° 时 d = w |cos φ| = 0.050 m，M = 2.0 × 0.050 = 0.10 N·m。</p>
+<div class=box>力没有变，力偶臂缩短一半，力矩也减半。公式 M = NIBS |cos φ| 中，S 是线圈面积，φ 是图中端边与水平轴的转角。</div>
+<button class=on onclick="reset();freeze(60);focusLab()">载入 60° 例题 ↑</button></section>
+<section id=terms><small>力学词汇 · 点开分组</small><h2>读懂力和转动</h2>
+<details open><summary>力的作用与转动</summary><dl>
+<dt>作用点</dt><dd>力作用在物体上的位置。</dd><dt>作用线</dt><dd>通过作用点并沿力的方向延伸的直线。</dd><dt>力臂</dt><dd>平面问题中，转轴中心到作用线的垂直距离，单位 m。</dd><dt>力矩</dt><dd>力对指定轴的转动作用，单位 N·m。</dd><dt>力偶</dt><dd>作用于同一物体、等大反向且作用线不重合的一对平行力。</dd><dt>力偶臂</dt><dd>两个力的作用线之间的垂直距离。</dd><dt>力偶矩</dt><dd>力偶的总力矩，大小等于一个力的大小乘力偶臂。</dd></dl></details>
+<details><summary>合力、平衡与常见的力</summary><dl>
+<dt>合力</dt><dd>所有力的矢量和，决定质心的加速度。</dd><dt>分力</dt><dd>将一个力沿选定方向分解得到的各个力。</dd><dt>平衡力</dt><dd>作用在同一物体上，合力为零的一组力。刚体完全平衡还要求合力矩为零。</dd><dt>作用力与反作用力</dt><dd>两个物体间大小相等、方向相反的相互作用力，分别作用在不同物体上。</dd><dt>重力</dt><dd>地球吸引物体产生的力，近地面大小约为 mg。</dd><dt>弹力</dt><dd>物体因弹性形变而对接触物体施加的力，支持力和绳的拉力是常见例子。</dd><dt>摩擦力</dt><dd>沿接触面阻碍相对运动或相对运动趋势的力。</dd><dt>向心力</dt><dd>圆周运动中指向圆心的合力分量，可由不同的力提供。</dd></dl></details>
+<details><summary>电磁力和转动状态</summary><dl>
+<dt>安培力</dt><dd>磁场对通电导线的力。</dd><dt>洛伦兹力</dt><dd>高中磁场章节中指运动电荷受到的磁场力。</dd><dt>转动惯量</dt><dd>描述物体绕指定轴改变转动快慢的难易程度，取决于质量及其分布。</dd><dt>角速度</dt><dd>转角随时间的变化率，单位 rad/s。</dd><dt>角加速度</dt><dd>角速度随时间的变化率，单位 rad/s²。</dd><dt>阻尼</dt><dd>使系统机械能逐渐耗散的作用，例如轴承摩擦和空气阻力。</dd></dl></details></section></div>
+<section id=quiz><h2>随堂练习 · 先判断，再看解析</h2></section>
+<script>
+const $=id=>document.getElementById(id),g=$('plot').getContext('2d'),pi=Math.PI,rad=pi/180,cyan='#60dbff',gold='#ffcf60',pink='#ff829f',white='#f1f7ff',mint='#64f1b6'
+let a=0,omega=0,pol=1,mag=1,comm=true,running=true,slow=false,last=performance.now(),F,M,sign,C,S,B,I,N
+function params(){B=+$('b').value;I=+$('i').value;N=+$('n').value;F=N*B*I*.2}
+function calc(){C=Math.cos(a);S=Math.sin(a);if(Math.abs(C)<1e-10)C=0;sign=pol*(comm?(C===0?(S*(omega<0?-1:1)>0?1:-1):Math.sign(C)):1);M=F*.1*C*sign*mag}
+function sync(){$('play').textContent=running?'Ⅱ 暂停':'▶ 继续';$('slow').className=slow?'on':'';$('switcher').textContent=comm?'分裂环换向器 · 开启':'滑环供电 · 不换向';$('switcher').className=comm?'on':'';params();draw()}
+function freeze(x){a=x*rad;omega=0;running=false;sync()}
+function reset(){pol=mag=1;comm=running=true;slow=false;a=omega=0;$('b').value=.5;$('i').value=2;$('n').value=10;sync()}
+function focusLab(){document.querySelector('main').scrollIntoView({block:'start'})}
+function compare(x){reset();comm=x;sync();focusLab()}
+$('play').onclick=()=>{running=!running;sync()};$('slow').onclick=()=>{slow=!slow;sync()}
+$('step').onclick=()=>freeze((Math.round(a/rad/15)+1)*15)
+$('switcher').onclick=()=>{comm=!comm;sync()}
+$('flip').onclick=()=>{mag*=-1;sync()};$('rev').onclick=()=>{pol*=-1;sync()}
+$('ang').oninput=e=>freeze(+e.target.value)
+for(let id of ['b','i','n'])$(id).oninput=sync
+function line(x,y,u,v,c,w=3,head=false){g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();if(head){let h=Math.atan2(v-y,u-x);g.beginPath();g.moveTo(u,v);for(let j of [-.45,.45])g.lineTo(u-15*Math.cos(h+j),v-15*Math.sin(h+j));g.fill()}}
+function txt(s,x,y,c=white,n=20){g.textAlign='center';g.fillStyle=c;g.font='bold '+n+'px system-ui';g.fillText(s,x,y+7)}
+function arc(r,h,k,c,w){g.beginPath();g.arc(0,0,r,h,k);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+function dir(x){return Math.abs(x)<.0000001?'静止':x>0?'逆时针':'顺时针'}
+function draw(){
+calc();g.setTransform(2,0,0,2,720,490);g.clearRect(-360,-245,720,510)
+txt('沿轴观察　　⊙ 电流向外　　⊗ 电流向里',0,-218,white,21)
+for(let y of [-144,-72,0,72,144])line(-246*mag,y,246*mag,y,B?'#407e9f':'transparent',2,true)
+for(let j of [-1,1]){g.fillStyle=j*mag<0?'#bc4456':'#2667ac';g.fillRect(j*286-34,-172,68,344);txt(j*mag<0?'N':'S',j*286,0,white,33)}
+txt(B?(mag>0?'B  →':'←  B'):'B = 0',-213,-182,cyan)
+if(F){g.setLineDash([6,7]);for(let j of [-1,1])line(j*128*C,-169,j*128*C,185,'#7fc9b3',1.7);g.setLineDash([])}
+let l=128*Math.abs(C);line(-l,185,l,185,mint);for(let j of [-1,1])line(j*l,179,j*l,191,mint)
+txt('力偶臂 d = '+(10*Math.abs(C)).toFixed(2)+' cm',0,207,mint)
+line(-128*C,128*S,128*C,-128*S,'#eca969',13)
+g.save();g.rotate(-a)
+if(comm){arc(45,-pi/2+.085,pi/2-.085,'#ffb461',14);arc(45,pi/2+.085,pi*1.5-.085,'#d6804d',14)}
+else{arc(45,0,2*pi,'#ec9e61',7);arc(34,0,2*pi,'#ffbf76',6)}
+g.restore()
+for(let j of [-1,1]){g.fillStyle='#91a9bc';g.fillRect(j*63-11,-9,22,18);txt(j*pol>0?'−':'+',j*64,-25,gold,21)}
+g.fillStyle='#10233d';g.beginPath();g.arc(0,0,20,0,pi*2);g.fill();txt('O',0,0)
+for(let j of [-1,1]){let x=j*128*C,y=-j*128*S,k=j*sign*mag
+if(F){let len=Math.min(44+Math.min(42,F*7),174-Math.abs(y));line(x,y,x,y-k*len,pink,5,true);txt('F',x+24,y-k*(len-5),pink,21)}
+g.fillStyle='#10233d';g.beginPath();g.arc(x,y,18,0,2*pi);g.fill()
+arcAt(x,y);txt(I?(j*sign>0?'⊙':'⊗'):'·',x,y,gold,28);txt(j>0?'A':'C',x+(x<0?-32:32),y,white,22)}
+txt('粉色 F 安培力　 ·　 铜环随轴转　 ·　 灰色电刷固定',0,244,white,19)
+let deg=a===2*pi?360:((a/rad)%360+360)%360
+$('ang').value=Math.round(deg);$('ao').textContent=Math.round(deg)+'°'
+$('bo').textContent=B+' T';$('io').textContent=I+' A';$('no').textContent=N+' 匝'
+$('values').innerHTML='每侧安培力　'+(+F.toFixed(3))+' N<br>电磁力矩大小<br><strong>'+Math.abs(M).toFixed(4)+' N·m</strong><br>力矩方向　'+(M?dir(M):'无')+'<br>实际转向　'+dir(omega)
+$('why').innerHTML=!F?'没有电磁驱动力矩，已有转速会随阻尼逐渐下降。':!C?'两力共线，电磁力矩为零。若从静止开始，单线圈无法自行越过死点。':(omega*M<0?'<b>正在制动</b>　力矩和转向相反，转速先减小。':'<b>A 边向'+(sign*mag>0?'上':'下')+'，C 边向'+(sign*mag>0?'下':'上')+'</b>　两力合力为零，共同产生'+dir(M)+'力矩。')
+}
+function arcAt(x,y){g.save();g.translate(x,y);arc(18,0,2*pi,gold,2);g.restore()}
+function tick(now){let dt=Math.min(.06,(now-last)/1000)*(slow?.25:1);last=now;if(running){for(let j=0;j<12;j++){calc();omega+=(M-.065*omega)/.045*dt/12;a+=omega*dt/12}draw()}requestAnimationFrame(tick)}
+reset();requestAnimationFrame(tick)
+const qs=[
+['方向盘两侧各施加 10 N 的反向平行力，作用线相距 0.4 m。力偶矩多大？','4 N·m','8 N·m',0,'力偶臂已经是两条作用线之间的距离。10 × 0.4 = 4 N·m，无需再乘 2。'],
+['两个力大小相等、方向相反且共线，能形成力偶吗？','能','不能',1,'两条作用线重合，力偶臂为零。'],
+['只反接电源，磁场不变。正在转动的线圈会怎样？','立刻反转','先减速，再可能反转',1,'电流和电磁力矩反向，但转动惯量使角速度不能突变。'],
+['同时反接电源和对调磁极，在同一角度，电磁力矩如何变化？','不变','反向',0,'电流和磁场都反向，安培力方向不变，力臂也不变。'],
+['理想单线圈从死点静止释放，能自行启动吗？','不能','能',0,'作用线通过转轴，启动转矩为零。已经转动的线圈可以靠惯性通过。']]
+qs.forEach(([q,u,v,k,h],i)=>{let el=document.createElement('div');el.innerHTML='<b>'+(i+1)+'　'+q+'</b><br><button>'+u+'</button><button>'+v+'</button><p aria-live="polite"></p>';el.querySelectorAll('button').forEach((btn,j)=>btn.onclick=()=>el.querySelector('p').textContent=(k===j?'答对了。':'再想想。')+h);$('quiz').append(el)})
+</script></html>
