@@ -8,6 +8,44 @@
 <footer><button class=on id=play>Ⅱ 暂停</button><button id=slow>慢放 ×0.25</button><button onclick="home()">视角复位</button><button onclick="mode(m)">↺ 重置</button></footer></article>
 <aside><h3>实验参数</h3><div class=row><select id=field aria-label=磁场><option value=1>磁场 正向</option><option value=-1>磁场 反向</option></select><select id=sign aria-label=电性或电流></select></div><br><div id=sliders></div><small id=note></small><div id=result class=result></div></aside></main>
 <section><b>动手观察　</b><span id=tip></span></section>
+<style>
+.lesson{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;line-height:1.85}
+.lesson[hidden]{display:none}.lesson section{min-width:0}.lesson h2{font-size:19px;margin:3px 0 10px}.lesson p{margin:9px 0}.lesson ol{padding-left:1.5em}.lesson li{margin:7px 0}.math{padding:12px 15px;border-radius:10px;background:#eef6ff;color:#174fad;font-weight:600}.lesson small{font-weight:600;color:#2362d9}
+</style>
+<div class=lesson id=wireLesson>
+<section><small>读图 · 安培力</small><h2>导线固定着，为什么还有力？</h2>
+<p>黄色箭头沿着导线，表示电流 I。蓝色箭头表示磁场 B。导线里的电荷定向移动时受到磁力，并把力传给导线。支架抵消了这个力，所以导线不动。粉色箭头单独画出了磁场对导线的力。</p>
+<div class=math>F = BIL sin θ</div>
+<p>θ 是电流与磁场的夹角，L 是磁场中直导线的长度。把导线投影到垂直磁场的平面上，投影长度就是 L sin θ。导线平行磁场时投影为零，垂直时投影最长。</p>
+<p><b>用左手判方向</b>　让磁感线穿入掌心，四指沿约定电流方向，拇指指向安培力。金属中的电子朝相反方向移动，别跟着电子伸四指。</p></section>
+<section><small>例题 01 · 求大小和方向</small><h2>导线转到 30°，安培力还剩多少？</h2>
+<p>磁场沿 +Y，B = 0.80 T。长 0.50 m 的直导线通有 5.0 A 电流。电流方向从 +X 转向 +Y，最终与 +Y 成 30°。求转动前后的安培力。</p>
+<ol><li><b>转动前</b>　电流与磁场垂直，sin 90° = 1。<br>F₁ = 0.80 × 5.0 × 0.50 N = 2.0 N。</li>
+<li><b>转动后</b>　sin 30° = 0.5。<br>F₂ = 2.0 × 0.5 N = 1.0 N。</li>
+<li><b>判方向</b>　电流的垂直分量仍沿 +X，磁场沿 +Y。用左手定则判断，两次受力都沿 +Z。</li></ol>
+<p class=math>力的大小减半，方向不变。</p>
+<button class=on onclick="demo(0)">载入 30° 条件并看图 ↑</button><p>把导线夹角调回 90°，核对初始值。</p></section></div>
+<div class=lesson id=particleLesson hidden>
+<section><small>读图 · 洛伦兹力</small><h2>粒子一直受力，为什么不会越跑越快？</h2>
+<p>绿色箭头表示速度 v，粉色箭头表示磁力 F。暂停后旋转视角，观察它们的夹角。只要磁力不为零，它就始终垂直于速度，所以不做功。粒子的运动方向改变，速率保持不变。</p>
+<div class=math>F = |q|vB sin θ</div>
+<p>θ 是速度与磁场的夹角。沿磁场的分速度不变，垂直分速度使粒子绕圈。只沿磁场方向或反方向运动时走直线，垂直入射时走圆，两种分速度都有时走螺旋线。</p>
+<p><b>负电荷最容易判反</b>　磁感线穿入左手掌心。正电荷的四指顺着速度，负电荷的四指逆着速度。拇指已经给出力的方向，不要再反一次。</p></section>
+<section><small>例题 02 · 求初始受力和轨道半径</small><h2>换成负电荷，粒子向哪边弯？</h2>
+<p>粒子质量为 2.0 × 10⁻²⁷ kg，电荷量为 −1.6 × 10⁻¹⁹ C，以 4.0 × 10⁵ m/s 沿 +X 射入沿 +Y 的 1.0 T 匀强磁场。只考虑磁力。</p>
+<ol><li><b>判方向</b>　负电荷的四指指向 −X，磁场沿 +Y，拇指指向 −Z。粒子起初向 −Z 弯曲。</li>
+<li><b>算磁力</b>　垂直入射，sin 90° = 1。<br>F = 1.6 × 10⁻¹⁹ × 4.0 × 10⁵ × 1.0 N<br>= 6.4 × 10⁻¹⁴ N。</li>
+<li><b>求半径</b>　磁力提供向心力，由 |q|vB = mv²/r 得 r = mv/(|q|B)。代入上面的数据，得到 0.0050 m，即 5.0 mm。</li></ol>
+<p class=math>只改变电荷正负，弯曲方向反转，半径不变。</p>
+<button class=on onclick="demo(1)">载入负电荷并暂停在起点 ↑</button><p>点击「继续」，再换成正电荷比较轨迹。</p></section></div>
+<script>
+function demo(j){
+ mode(j)
+ if(j){sign.value='-1';run=false;buttons()}
+ else{let inputs=sliders.querySelectorAll('input');[0.8,5,30,0].forEach((v,i)=>inputs[i].value=v)}
+ update();document.querySelector('main').scrollIntoView({block:'start'})
+}
+</script>
 <dialog id=hand><div class=row><h3>左手定则 · 局部视图</h3><button onclick="hand.close()">关闭</button></div><p id=guide></p>
 <svg viewBox="0 0 440 245"><path d="M30 135 Q82 137 107 108 L130 64 Q146 51 150 73 L145 111 L296 105 Q320 114 301 127 L177 131 L324 130 Q345 142 322 153 L178 154 L307 156 Q328 168 305 178 L173 177 L272 182 Q290 197 268 202 L149 207 Q114 209 87 193 L30 193Z" stroke="#f3cfaa" stroke-width="3" fill="#ab795a"/>
 <g fill="#55dfff" font-size="25"><text x="105" y="168">⊗</text><text x="50" y="168">⊗</text><text x="164" y="50" font-size="15">① B 垂直穿入掌心</text></g>
@@ -55,7 +93,7 @@ let fl=label('F','#ff7599'),il=label('I','#ffcc45'),vl=label('v','#55f4ae'),bl=l
 for(let [str,x,y,z] of [['X',1,0,0],['Y',0,1,0],['Z',0,0,1]]){let o=arrow(0xb0c6db),u=V(x,y,z);o.position.set(-3,-2.7,2);o.setDirection(u);o.setLength(.85,.17,.1);label(str,'#b0c6db').position.copy(o.position).addScaledVector(u,1.12)}
 let path=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:green}));scene.add(path)
 let group=new T.Group();scene.add(group);group.add(wire,ball,...dots,F,D,...fields,fl,il,vl,bl,path)
-function mode(j){m=j;home();w.className=m?'':'on';p.className=m?'on':'';field.value=1;sign.innerHTML=(m?['正电荷 +','负电荷 −']:['电流 正向','电流 反向']).map((x,i)=>'<option value="'+(1-2*i)+'">'+x+'</option>').join('');
+function mode(j){m=j;wireLesson.hidden=!!j;particleLesson.hidden=!j;home();w.className=m?'':'on';p.className=m?'on':'';field.value=1;sign.innerHTML=(m?['正电荷 +','负电荷 −']:['电流 正向','电流 反向']).map((x,i)=>'<option value="'+(1-2*i)+'">'+x+'</option>').join('');
 sliders.innerHTML=[['磁感应强度 B',0,2,.1,1,'T'],...(m?[['初速度 v',0,10,.5,4,'× 10⁵ m/s'],['质量 m',1,10,.5,2,'× 10⁻²⁷ kg']]:[['电流 I',0,10,.5,3,'A']]),[m?'初速度与 +Y 夹角':'导线正向与 +Y 夹角',0,180,5,90,'°'],['磁场基准轴从 +Y 转向 +X',0,180,5,0,'°']].map(([name,min,max,step,value,unit])=>'<label><div class=row>'+name+'<b></b></div><input type=range min='+min+' max='+max+' step='+step+' value='+value+' data-unit="'+unit+'"></label>').join('')
 note.innerText=m?'|q| = 1.60 × 10⁻¹⁹ C，仅考虑匀强磁场。':'有效长度 L = 0.50 m，导线固定。亮点表示约定电流。'
 legend.innerHTML='<span style="color:#4edcff">↑ B 磁场</span>　'+(m?'<span style="color:#55f4ae">↑ v 速度</span>':'<span style="color:#ffcc45">↑ I 电流</span>')+'　<span style="color:#ff7599">↑ F 磁力</span>'
