@@ -6,7 +6,7 @@
 <h1>力偶、力矩与直流电动机</h1>
 <section><b>先想象推一扇门</b>　门轴不动，手离门轴越远，垂直推门越省力。力使门绕轴转动的作用用<b>力矩</b>衡量。再用双手一推一拉转方向盘，两股等大反向的力沿不同平行线作用，就组成了<b>力偶</b>。<a href="#terms">查看力学词汇 ↓</a></section>
 <main><article><div class=stage><canvas width=1440 height=1020 id=plot aria-label="沿转轴观察电动机，线圈两侧电流和安培力随换向器同步改变"></canvas></div>
-<footer><button id=play class=on>Ⅱ 暂停</button><button id=slow>慢放 ×0.25</button><button id=step>转过 15°</button><button onclick="reset()">重置</button></footer>
+<footer><button id=play class=on>Ⅱ 暂停</button><button id=slow>慢放 ×0.25</button><a href="#detail" id=watch>放大换向器 ↓</a><button id=step>转过 15°</button><button onclick="reset()">重置</button></footer>
 <div id=why></div></article>
 <aside><h2>实验条件</h2>
 <button id=switcher class=on>分裂环换向器 · 开启</button>
@@ -18,6 +18,42 @@
 <small>拖动转角会暂停并清零转速。0° 时 A 在最右侧，逆时针为正。</small>
 <div class=box id=values></div>
 <div class=row><button onclick="freeze(0)">最大力矩</button><button onclick="freeze(90)">死点</button></div></aside></main>
+<style>
+#detail{margin-top:14px;scroll-margin-top:12px}#detail .pair{grid-template-columns:1.15fr 1fr;align-items:center}#detail svg{display:block;width:100%;border-radius:14px;background:#0d213b;font:bold 17px system-ui;text-anchor:middle;fill:white}#detail .row{justify-content:flex-start;gap:6px}#detail button{font-size:14px;padding:6px 10px}#route{font-weight:bold;color:#174db7}#detail p{margin:6px 0}#detail .box{margin:8px 0}#watch{font-weight:bold;font-size:14px} @media(max-width:850px){#detail .pair{grid-template-columns:1fr}#detail{padding:11px}}
+</style>
+<section id="detail">
+<header><h2>换向器放大图 · 电刷不动，铜片跟着轴转</h2><a href="#plot">回到电动机 ↑</a></header>
+<div class="pair"><div>
+<svg viewBox="0 0 500 336" role="img" aria-label="正面看换向器，两片半圆铜片随转轴转动，左右两侧是固定电刷">
+<text x="250" y="28" fill="#aaceff" id="angleRead"></text>
+<g id="split">
+<g id="rotor">
+<path d="M251 53A108 108 0 0 1 251 269L251 217A56 56 0 0 0 251 105Z" fill="#ffbc62"/>
+<path d="M249 53A108 108 0 0 0 249 269L249 217A56 56 0 0 1 249 105Z" fill="#da8260"/>
+<path d="M250 45V113M250 209V277" stroke="#82ebff" stroke-width="2.5" stroke-dasharray="5 3"/>
+</g>
+<g style="fill:#182938;font-size:22px"><text id="segA">A</text><text id="segC">C</text></g>
+<circle cx="250" cy="161" r="33" fill="#314d6b"/><text x="250" y="167">转轴</text>
+<g fill="#a2b8d1"><rect x="73" y="149" width="64" height="24" rx="4"/><rect x="363" y="149" width="64" height="24" rx="4"/></g>
+<path d="M137 161H142M358 161H363" stroke="#e0f2ff" stroke-width="4"/>
+<g fill="#cddcf1"><text x="84" y="128">固定电刷</text><text x="416" y="128">固定电刷</text></g>
+<g style="font-size:26px"><text id="leftPol" x="47" y="170"></text><text id="rightPol" x="453" y="170"></text></g>
+<text id="leftTouch" x="79" y="204"></text><text id="rightTouch" x="421" y="204"></text>
+<text x="250" y="310" fill="#82ebff">蓝色虚线标出两处绝缘缝</text>
+</g>
+<g id="nosplit" style="display:none"><text x="250" y="130">当前用滑环供电</text><text x="250" y="171" fill="#ffcf60">线圈两端一直连接各自的电刷</text><text x="250" y="212">经过死点时电流不反向</text></g>
+</svg>
+<div class="row" style="margin-top:10px"><button id="zoomPlay" class=on></button><button id="zoomSlow">慢放 ×0.25</button><button onclick="freeze(a/rad-1)">−1°</button><button onclick="freeze(a/rad+1)">+1°</button></div>
+<label>转动铜片 <output id="zoomAngle"></output><input type=range min=0 max=360 value=0 id="zoomSlider"></label>
+</div><div>
+<small>观察 A 片先后接触哪一极</small>
+<div class=row style="margin:8px 0"><button onclick="inspectAt(75)">① 换向前 75°</button><button onclick="inspectAt(90)">② 缝隙对齐 90°</button><button onclick="inspectAt(105)">③ 换向后 105°</button></div>
+<div class=box aria-live="off"><div id=route></div><div id=commNote></div></div>
+<p>铜片 A、C 分别接线圈的 A、C 端。它们固定在转轴上，彼此绝缘。两只电刷压在铜片外侧，电源极性保持不变。</p>
+<p>转过死点时，两个电刷换到另一片铜片上。线圈两端的位置交换，电流也反向，所以驱动力矩能保持同一方向。</p>
+<p><small>三个观察按钮切回分裂环，保留电源极性。图示采用理想瞬时换向，缝隙对齐时不画电流路径。主图此刻沿用换向前的电流方向，力矩为零。</small></p>
+</div></div></section>
+
 <div class=pair><section><small>读图 · 沿转轴看线圈</small><h2>合力为零，为什么还能转？</h2>
 <p>两个圆点 A、C 代表矩形线圈伸向屏幕深处的两条长边。⊙ 表示电流朝你，⊗ 表示电流远离你。橙线表示线圈端边，中心 O 是转轴。</p>
 <p>红蓝色标记磁极方向，B 调到零时磁场关闭。初始磁场向右，A 边电流向外，用左手定则判断，A 受力向上，C 受力向下。两力合力为零，绕 O 的力矩却都沿逆时针方向。</p>
@@ -64,6 +100,31 @@ function line(x,y,u,v,c,w=3,head=false){g.strokeStyle=g.fillStyle=c;g.lineWidth=
 function txt(s,x,y,c=white,n=20){g.textAlign='center';g.fillStyle=c;g.font='bold '+n+'px system-ui';g.fillText(s,x,y+7)}
 function arc(r,h,k,c,w){g.beginPath();g.arc(0,0,r,h,k);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
 function dir(x){return Math.abs(x)<.0000001?'静止':x>0?'逆时针':'顺时针'}
+function inspectAt(x){comm=true;freeze(x)}
+$('zoomPlay').onclick=()=>$('play').click()
+$('zoomSlow').onclick=()=>$('slow').click()
+$('zoomSlider').oninput=e=>freeze(+e.target.value)
+function detail(deg){
+ const put=(id,v)=>{let e=$(id);if(e.textContent!==v)e.textContent=v}
+ put('zoomPlay',running?'Ⅱ 暂停':'▶ 继续');$('zoomSlow').className=slow?'on':''
+ let angle=Math.round(deg*10)/10
+ put('angleRead','与主图同步　φ = '+angle+'°');put('zoomAngle',angle+'°')
+ $('zoomSlider').value=Math.round(deg)
+ $('split').style.display=comm?'':'none';$('nosplit').style.display=comm?'none':''
+ $('rotor').setAttribute('transform','rotate('+(-deg)+' 250 161)')
+ for(let j of [1,-1]){
+ let e=$(j===1?'segA':'segC')
+ e.setAttribute('x',250+j*82*C);e.setAttribute('y',168-j*82*S)
+ let id=j===1?'right':'left'
+ put(id+'Pol',j*pol>0?'−':'+')
+ $(id+'Pol').setAttribute('fill',j*pol>0?'#82deff':'#ff8b9c')
+ put(id+'Touch',C?'接 '+(j*C>0?'A':'C')+' 片':'绝缘缝')
+ }
+ let gap=comm&&!C,from=sign>0?'C':'A',to=sign>0?'A':'C'
+ put('route',gap?'换向瞬间 · 电刷正对绝缘缝':!I?'电流为零，当前没有电流路径':'正极 → '+from+' 端 → 线圈 → '+to+' 端 → 负极')
+ put('commNote',!comm?'滑环保持原接法。对比主图中力矩何时反向。':gap?'再点 +1°，观察左右电刷换到哪一片。':'A 片接'+(sign>0?'负':'正')+'极，C 片接'+(sign>0?'正':'负')+'极。'+(I?'主图 A 边电流'+(sign>0?'向外 ⊙':'向里 ⊗')+'。':''))
+}
+
 function draw(){
 calc();g.setTransform(2,0,0,2,720,490);g.clearRect(-360,-245,720,510)
 txt('沿轴观察　　⊙ 电流向外　　⊗ 电流向里',0,-218,white,21)
@@ -75,7 +136,7 @@ let l=128*Math.abs(C);line(-l,185,l,185,mint);for(let j of [-1,1])line(j*l,179,j
 txt('力偶臂 d = '+(10*Math.abs(C)).toFixed(2)+' cm',0,207,mint)
 line(-128*C,128*S,128*C,-128*S,'#eca969',13)
 g.save();g.rotate(-a)
-if(comm){arc(45,-pi/2+.085,pi/2-.085,'#ffb461',14);arc(45,pi/2+.085,pi*1.5-.085,'#d6804d',14)}
+if(comm){arc(45,-pi/2+.012,pi/2-.012,'#ffb461',14);arc(45,pi/2+.012,pi*1.5-.012,'#d6804d',14)}
 else{arc(45,0,2*pi,'#ec9e61',7);arc(34,0,2*pi,'#ffbf76',6)}
 g.restore()
 for(let j of [-1,1]){g.fillStyle='#91a9bc';g.fillRect(j*63-11,-9,22,18);txt(j*pol>0?'−':'+',j*64,-25,gold,21)}
@@ -86,7 +147,7 @@ g.fillStyle='#10233d';g.beginPath();g.arc(x,y,18,0,2*pi);g.fill()
 arcAt(x,y);txt(I?(j*sign>0?'⊙':'⊗'):'·',x,y,gold,28);txt(j>0?'A':'C',x+(x<0?-32:32),y,white,22)}
 txt('粉色 F 安培力　 ·　 铜环随轴转　 ·　 灰色电刷固定',0,244,white,19)
 let deg=a===2*pi?360:((a/rad)%360+360)%360
-$('ang').value=Math.round(deg);$('ao').textContent=Math.round(deg)+'°'
+detail(deg);$('ang').value=Math.round(deg);$('ao').textContent=Math.round(deg)+'°'
 $('bo').textContent=B+' T';$('io').textContent=I+' A';$('no').textContent=N+' 匝'
 $('values').innerHTML='每侧安培力　'+(+F.toFixed(3))+' N<br>电磁力矩大小<br><strong>'+Math.abs(M).toFixed(4)+' N·m</strong><br>力矩方向　'+(M?dir(M):'无')+'<br>实际转向　'+dir(omega)
 $('why').innerHTML=!F?'没有电磁驱动力矩，已有转速会随阻尼逐渐下降。':!C?'两力共线，电磁力矩为零。若从静止开始，单线圈无法自行越过死点。':(omega*M<0?'<b>正在制动</b>　力矩和转向相反，转速先减小。':'<b>A 边向'+(sign*mag>0?'上':'下')+'，C 边向'+(sign*mag>0?'下':'上')+'</b>　两力合力为零，共同产生'+dir(M)+'力矩。')
