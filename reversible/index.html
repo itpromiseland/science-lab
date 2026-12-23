@@ -1,0 +1,53 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>08　电动机与发电机互换 · 互动科学实验室</title>
+<style>
+*{box-sizing:border-box}body{background:#eef4f8;color:#142e47;font:15px/1.68 system-ui,"Microsoft YaHei",sans-serif;max-width:1240px;margin:auto;padding:18px}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a,b,small,output{color:#1360b3;text-decoration:none}h1{font-size:clamp(23px,4vw,32px);margin:12px 0}h2{font-size:18px;margin:0 0 8px}button,select{font:inherit;border-radius:10px;background:white;color:inherit;padding:7px 11px;border:1px solid #cddddf;cursor:pointer}button:hover{border-color:#1675c8}button.on{color:white;background:#1262b9;border-color:#1262b9}nav{justify-content:flex-start}nav button{font-weight:bold}main,.pair{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:14px;margin:14px 0}.pair{grid-template-columns:1fr 1fr}article,section,aside{border:1px solid #dae4ec;border-radius:18px;background:white;overflow:hidden;min-width:0}section,aside{padding:17px}article{display:flex;flex-direction:column}.sky{background:radial-gradient(ellipse at 40% 40%,#1b4160,#08192b);flex:1;display:grid;align-items:center}canvas{width:100%;display:block}#scene{cursor:grab;touch-action:pan-y}footer{justify-content:flex-start;padding:11px}label{display:block;margin:12px 0}input{display:block;width:100%;accent-color:#1262b9;margin:10px 0}output{float:right;font-weight:bold}.box{padding:11px 13px;background:#edf6ff;border-radius:12px;margin:10px 0}#flow{font-weight:bold;color:#115795;padding:0 14px 12px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.stats div{background:white;padding:12px;border-radius:12px}.stats strong{display:block;font-size:21px;color:#095d83}p{margin:7px 0}#quiz div{border-top:1px solid #dae5ed;padding:10px 0}#quiz p{color:#155ca4}#quiz button{margin:4px}.wide{width:100%;margin-top:8px}#hand{touch-action:none;background:#e1f6f0;border-color:#8bd1bd;color:#006b55;font-weight:bold;user-select:none}#hand:active{background:#a2edd5}.muted{color:#526c83;font-size:14px}[hidden]{display:none!important} @media(max-width:830px){body{padding:10px}main,.pair{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}button,select{font-size:14px;padding:7px}section,aside{padding:13px}nav button{flex:1}h2{font-size:17px}}
+</style>
+<body data-mode="reverse"><header><a href="../">← 实验目录</a><a href="../motor/">回顾直流电动机 ↗</a></header>
+<h1>08　电动机与发电机互换</h1>
+<nav><button id=gen>07　发电机</button><button id=both>08　电动机与发电机互换</button></nav>
+<style>#drive{margin-top:15px;background:#113f43;color:white;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}#drive strong{display:block;color:#82eed8;font-size:20px}#drive button,button.on{background:#087669;border-color:#087669;color:white}#drive button{background:#b4f9df;color:#103c3a;font-weight:bold}#assembly .row button.on{background:#087669}</style>
+<section id=drive><div><strong id=driveState></strong>先让电池带动转子，再切到灯泡。</div><div>角速度<strong id=speedLive></strong></div><div>转子动能<strong id=joules></strong></div><button id=togglePort onclick="connect(!battery)">切到灯泡发电 →</button></section><style>
+#assembly{margin-top:14px;scroll-margin-top:10px}#assembly .pair{grid-template-columns:minmax(0,1fr) 270px}#machine{background:radial-gradient(ellipse at 50% 45%,#1c405e,#07162b 85%);border-radius:13px;touch-action:none;cursor:grab;width:100%;height:clamp(370px,44vw,510px)}#machine:active{cursor:grabbing}#assembly button{font-size:14px;padding:6px 10px}#assembly .row{justify-content:flex-start;margin:8px 0}#assembly .box{font-size:15px}#assembly label{margin:7px 0}#assembly p{font-size:15px}#wirePath{color:#1754af;font-weight:600}#assembly h2{margin-bottom:0}@media(max-width:850px){#assembly .pair{grid-template-columns:1fr}#assembly{padding:10px}}
+</style>
+<section id="assembly">
+<header><h2>观察电流和安培力如何反向</h2><button onclick="focusLab()">调节参数 ↓</button></header>
+<div class=pair><div>
+<canvas id=machine aria-label="拖动旋转发电机，查看线圈、磁铁、转轴、电刷、滑环或换向器及外电路"></canvas>
+<div class=row><button id=pause3 class=on>暂停</button><button id=slow3>慢放 ×0.25</button><button id=parts>拆开零件</button><button id=hideMag>隐藏磁铁</button><button id=tags>隐藏标注</button></div>
+<label>定格观察转角 <output id=angle3></output><input type=range min=0 max=360 id=slider3></label>
+<div class=row><button onclick="camera3(-.74,.54)">立体</button><button onclick="camera3(0,0)">正面</button><button onclick="camera3(-Math.PI/2,0)">侧面</button><button onclick="camera3(0,Math.PI/2)">上方</button></div>
+</div><div>
+<small id=state3></small>
+<div class=row><button id=first3></button><button id=second3></button></div>
+<button class=wide id=cut3></button>
+<div class=box><b>黄色光点 · 约定电流</b><p id=wirePath></p><span id=contact3></span></div>
+<p id=power3></p>
+<p>拖动旋转视角。橙色矩形代表 60 匝线圈中的一匝，蓝箭头表示磁场，红箭头表示安培力。红蓝导线分别接左、右电刷，颜色固定。</p>
+<p class=muted>拖动转角会定格，保留当前角速度用于计算。光点继续显示方向，速度仅作示意。拆解时分离零件，仪表保留拆解前的状态。</p>
+</div></div></section>
+
+<main id=lab><article><div class=sky><canvas id=scene width=1440 height=850 aria-label="旋转线圈及外接电路，可左右拖动改变视角"></canvas></div>
+<footer><button id=play class=on>Ⅱ 暂停</button><button id=slow>慢放 ×0.25</button><button id=step>步进 15°</button><button onclick="$('assembly').scrollIntoView()">3D 整机 ↑</button><button id=view>视角复位</button><button onclick="reset()">重置</button></footer><div id=flow></div></article>
+<aside>
+<div id=one><h2>先让线圈转起来</h2>
+<select id=kind aria-label="取电方式" class=wide><option value=ac>双滑环 · 交流发电</option><option value=dc>分裂环 · 脉动直流发电</option></select>
+<label>恒定角速度 ω <output id=wo></output><input type=range id=w min=0 max=12 value=5 step=.5></label>
+<button id=reverse>反转转轴</button></div>
+<div id=two hidden><h2>同一转轴，切换外电路</h2><div class=row><button id=motor>接电池</button><button id=lamp>接灯泡</button></div>
+<label id=volts>电源电压 U <output id=uo></output><input type=range id=u min=1 max=9 value=6 step=.5></label>
+<p class=muted>接灯泡后，先靠转子惯性发电。转速下降时，可按住下方按钮继续驱动。</p></div>
+<button class=wide id=hand>按住手摇加速 · 松开滑行</button>
+<div id=load><label>灯泡等效电阻 R <output id=ro></output><input type=range id=r min=2 max=30 value=10></label>
+<button class=wide id=disconnect>断开灯泡</button></div>
+<label>磁感应强度 B <output id=bo></output><input type=range id=b min=0 max=1 value=.5 step=.05></label>
+<div class=box id=read></div><small id=hint></small></aside></main><div class=stats><div><span id=ename>感应电动势</span><strong id=emf></strong></div><div>端口电流 I<strong id=amps></strong></div><div>电磁力矩 τ<strong id=torque></strong></div><div>角速度 ω<strong id=rpm></strong></div><div id=p1></div><div id=p2></div><div>线圈发热<strong id=loss></strong></div><div>转子动能<strong id=energy></strong></div></div>
+<section><div class=row><h2 id=chartTitle>一圈中的电动势</h2><b id=angle></b></div>
+<canvas id=chart width=1600 height=300 aria-label="一整圈内感应电动势随转角变化的曲线"></canvas>
+<p id=chartHint class=muted></p></section>
+<div class=pair><section id=explain></section><section id=case></section></div>
+<section><h2>怎样读懂这张图？</h2>
+<p>磁场由左向右。正面观察时逆时针为正。线圈在 0° 时 A 边位于右侧，若它向上运动，用右手定则可知 A 边的感应电流指向屏内。再用左手定则，安培力向下，阻碍运动。黄点显示约定电流，电子漂移方向相反。</p>
+<p>橙色框代表 60 匝线圈，每匝面积 0.020 m²，线圈内阻 r = 2 Ω。设 k = NBS，交流取 f = cos φ，分裂环取 f = |cos φ|。E = kωf，发电时 I = E/(R+r)，电磁力矩 τ = −kIf。端口电流以从机器左端流出为正。</p>
+<p class=muted>左图为可转动视角的线圈，右图是接线示意，双滑环画在不同轴向位置，交叉处绝缘。省略电刷接触细节，换向视为瞬时。灯泡按定值电阻处理，亮度随瞬时功率变化。手摇和互换模式按 J = 0.35 kg·m²、阻尼力矩 −0.025ω 计算。恒速模式由外力维持转速。机械功率只计电磁转换部分，不含轴承损耗。忽略线圈自感。</p></section>
+<section id=quiz style="margin-top:14px"><h2>随堂练习</h2></section>
+<script src="../generator/physics.js?v=1"></script><script src="../vendor/three.min.js"></script><script src="../generator/model.js?v=1"></script></html>
