@@ -1,2 +1,16 @@
-# science-lab
-互动科学实验室 · 用可旋转的 3D 模型、实时计算和随堂练习学习高中物理
+# 互动科学实验室
+
+[打开实验目录](https://itpromiseland.github.io/science-lab/)
+
+| 高中物理 | 观察任务 |
+| --- | --- |
+| [安培力](https://itpromiseland.github.io/science-lab/magnet/#wire) | 分别反转电流和磁场，判断受力方向 |
+| [洛伦兹力](https://itpromiseland.github.io/science-lab/magnet/#particle) | 比较正负电荷，观察直线、圆周和螺旋运动 |
+
+使用支持 WebGL 的浏览器。拖动旋转视角，滚轮缩放。实验假设磁场均匀，忽略其他力。粒子轨迹自动缩放，比较半径时请读取数值。
+
+## 添加实验
+
+在根目录新建独立文件夹，放入 index.html 和相关资源。在首页 main 元素内添加入口卡片，并在本表登记链接。资源使用相对路径。提交到 main 后由 GitHub Pages 自动发布。
+
+三维图形使用 [Three.js r160](vendor/LICENSE.txt)，项目内已包含本地副本。

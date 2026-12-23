@@ -1,0 +1,98 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>磁场实验室 · 高中物理</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1340px;padding:20px;background:#eef3f8;color:#152944;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:23px;margin:0}small{color:#647994}button,select{border:1px solid #d7e1ed;border-radius:10px;padding:9px 14px;background:white;color:inherit;cursor:pointer;font:inherit;font-weight:550}button:hover{border-color:#3574ef}button.on{background:#205dea;color:white;border-color:transparent}nav{justify-content:flex-start;margin:18px 0}main{display:grid;grid-template-columns:1fr 335px;gap:16px}article,aside,section,dialog{background:white;border-radius:18px;border:1px solid #dce5ee;padding:20px}article{padding:0;overflow:hidden;display:flex;flex-direction:column}#stage{background:radial-gradient(ellipse at 50% 52%,#193858,#071326 78%);position:relative;min-height:435px;flex:1;color:white}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}.overlay{position:absolute;left:17px;right:17px;pointer-events:none;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}footer{padding:13px}h3{margin:0 0 10px}input{width:100%;accent-color:#2563eb;margin:9px 0 15px}b{color:#205dea;font-variant-numeric:tabular-nums}.result{background:#eff6ff;padding:13px;border-radius:13px;margin-top:12px;font-size:14px}.result strong{display:block;font-size:23px;color:#1656cd}section{margin-top:15px}dialog{width:min(550px,94%);color:inherit}dialog::backdrop{background:#03152cb0}#answers button{display:block;width:100%;text-align:left;margin:9px 0}#answers .ok{background:#cdf7e3}#answers .bad{background:#ffe0dc}svg{width:100%;background:#0b2038;border-radius:14px}svg g{animation:flash 4.5s infinite}svg g:nth-of-type(2){animation-delay:1.5s}svg g:nth-of-type(3){animation-delay:3s}@keyframes flash{0%,30%{opacity:1}35%,98%{opacity:.35}}@media(max-width:850px){main{grid-template-columns:1fr}body{padding:10px}button{font-size:13px;padding:8px}#stage{min-height:375px}}
+</style>
+<a style="display:inline-block;margin-bottom:10px;color:#205dea;text-decoration:none" href="../">← 实验目录</a><header><h1>🧲 磁场实验室　<small style="font-size:13px">高中物理 / 电磁学</small></h1><button onclick="quiz.showModal();if(!answers.children.length)ask()">随堂练习 · 10 题 ↗</button></header>
+<nav><button id=w onclick="location.hash='wire'">01　安培力</button><button id=p onclick="location.hash='particle'">02　洛伦兹力</button><button onclick="hand.showModal()">✋ 左手定则演示</button></nav>
+<main><article><div id=stage><div class=overlay style="top:15px;z-index:2"><span id=legend></span><span id=clock></span></div><div class=overlay style="bottom:14px;z-index:2;color:#bdd2e9"><span id=statusText></span><span>拖动旋转 · 滚轮缩放</span></div></div>
+<footer><button class=on id=play>Ⅱ 暂停</button><button id=slow>慢放 ×0.25</button><button onclick="home()">视角复位</button><button onclick="mode(m)">↺ 重置</button></footer></article>
+<aside><h3>实验参数</h3><div class=row><select id=field aria-label=磁场><option value=1>磁场 正向</option><option value=-1>磁场 反向</option></select><select id=sign aria-label=电性或电流></select></div><br><div id=sliders></div><small id=note></small><div id=result class=result></div></aside></main>
+<section><b>动手观察　</b><span id=tip></span></section>
+<dialog id=hand><div class=row><h3>左手定则 · 局部视图</h3><button onclick="hand.close()">关闭</button></div><p id=guide></p>
+<svg viewBox="0 0 440 245"><path d="M30 135 Q82 137 107 108 L130 64 Q146 51 150 73 L145 111 L296 105 Q320 114 301 127 L177 131 L324 130 Q345 142 322 153 L178 154 L307 156 Q328 168 305 178 L173 177 L272 182 Q290 197 268 202 L149 207 Q114 209 87 193 L30 193Z" stroke="#f3cfaa" stroke-width="3" fill="#ab795a"/>
+<g fill="#55dfff" font-size="25"><text x="105" y="168">⊗</text><text x="50" y="168">⊗</text><text x="164" y="50" font-size="15">① B 垂直穿入掌心</text></g>
+<g fill="#ffce50"><path d="M182 91H375V81L408 95L375 109V99H182Z"/><text x="268" y="78">② 四指</text></g>
+<g fill="#ff7295"><path d="M117 109V47H106L122 15L138 47H127V109Z"/><text x="20" y="52">③ 力 F</text></g></svg>
+<p>先让磁感线穿入左手掌心，四指指向约定电流方向，拇指与四指垂直，指向受力方向。</p><small>示意图把磁场转到垂直屏幕向里（⊗），只画垂直于磁场的运动分量。平行分量不产生磁力。</small></dialog>
+<dialog id=quiz><div class=row><b id=count></b><button onclick="quiz.close()">关闭</button></div><h3 id=question></h3><div id=answers></div><p id=why></p><button class=on id=next>下一题 →</button></dialog>
+<script src="../vendor/three.min.js"></script><script>
+const T=THREE,V=(...a)=>new T.Vector3(...a),scene=new T.Scene(),cam=new T.OrthographicCamera(-5,5,5,-5,.01,100),r=new T.WebGLRenderer({alpha:true,antialias:true});
+r.setPixelRatio(Math.min(2,devicePixelRatio));stage.append(r.domElement);
+let m=0,t=0,run=true,speed=1,yaw,pitch,zoom,drag,B,I,v,mass,a,s,d,h,k,omega,scale,orbit,drift;
+function home(){yaw=.58;pitch=.42;zoom=1}
+let cv=r.domElement;
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)}
+cv.onlostpointercapture=()=>drag=null;
+cv.onpointermove=e=>{if(drag){yaw-=(e.clientX-drag[0])*.009;pitch=T.MathUtils.clamp(pitch+(e.clientY-drag[1])*.009,-1.55,1.55);drag=[e.clientX,e.clientY]}}
+cv.onwheel=e=>{e.preventDefault();zoom=T.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.001),.45,3)}
+new ResizeObserver(()=>r.setSize(stage.clientWidth,stage.clientHeight)).observe(stage)
+scene.add(new T.HemisphereLight(0xffffff,0x7086aa,2));let light=new T.DirectionalLight(0xffffff,2);light.position.set(3,6,4);scene.add(light)
+let grid=new T.GridHelper(10,20,0x486587,0x304965);grid.position.y=-2.8;scene.add(grid)
+function obj(g,color){let o=new T.Mesh(g,new T.MeshStandardMaterial({color,metalness:.32,roughness:.34}));scene.add(o);return o}
+let wire=obj(new T.CylinderGeometry(.145,.145,5.6,32),0xe28846),ball=obj(new T.SphereGeometry(.16,32,24),0xffffff);
+let dots=Array.from({length:8},()=>obj(new T.SphereGeometry(.065),0xffd452))
+function arrow(c){let o=new T.ArrowHelper(V(0,1,0),V(),1,c);scene.add(o);return o}
+let pink=0xff547e,gold=0xffcc45,green=0x55f4ae,cyan=0x4edcff,F=arrow(pink),D=arrow(gold),fields=[];
+for(let x=-3;x<=3;x+=1.5)for(let z=-2;z<=2;z+=2){let o=arrow(cyan);fields.push(o);o.position.set(x,0,z);for(let part of o.children){part.material.transparent=true;part.material.opacity=.36}}
+function label(str,c){let el=document.createElement('canvas');el.width=128;el.height=80;let ctx=el.getContext('2d');ctx.fillStyle=c;ctx.font='bold 52px Arial';ctx.textAlign='center';ctx.fillText(str,64,60);let o=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(el),depthTest:false}));o.scale.set(.84,.525,1);o.renderOrder=9;scene.add(o);return o}
+let fl=label('F','#ff7599'),il=label('I','#ffcc45'),vl=label('v','#55f4ae'),bl=label('B','#4edcff')
+for(let [str,x,y,z] of [['X',1,0,0],['Y',0,1,0],['Z',0,0,1]]){let o=arrow(0xb0c6db),u=V(x,y,z);o.position.set(-3,-2.7,2);o.setDirection(u);o.setLength(.85,.17,.1);label(str,'#b0c6db').position.copy(o.position).addScaledVector(u,1.12)}
+let path=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:green}));scene.add(path)
+let group=new T.Group();scene.add(group);group.add(wire,ball,...dots,F,D,...fields,fl,il,vl,bl,path)
+function mode(j){m=j;home();w.className=m?'':'on';p.className=m?'on':'';field.value=1;sign.innerHTML=(m?['正电荷 +','负电荷 −']:['电流 正向','电流 反向']).map((x,i)=>'<option value="'+(1-2*i)+'">'+x+'</option>').join('');
+sliders.innerHTML=[['磁感应强度 B',0,2,.1,1,'T'],...(m?[['初速度 v',0,10,.5,4,'× 10⁵ m/s'],['质量 m',1,10,.5,2,'× 10⁻²⁷ kg']]:[['电流 I',0,10,.5,3,'A']]),[m?'初速度与 +Y 夹角':'导线正向与 +Y 夹角',0,180,5,90,'°'],['磁场基准轴从 +Y 转向 +X',0,180,5,0,'°']].map(([name,min,max,step,value,unit])=>'<label><div class=row>'+name+'<b></b></div><input type=range min='+min+' max='+max+' step='+step+' value='+value+' data-unit="'+unit+'"></label>').join('')
+note.innerText=m?'|q| = 1.60 × 10⁻¹⁹ C，仅考虑匀强磁场。':'有效长度 L = 0.50 m，导线固定。亮点表示约定电流。'
+legend.innerHTML='<span style="color:#4edcff">↑ B 磁场</span>　'+(m?'<span style="color:#55f4ae">↑ v 速度</span>':'<span style="color:#ffcc45">↑ I 电流</span>')+'　<span style="color:#ff7599">↑ F 磁力</span>'
+tip.innerText=m?'切换负电荷，观察轨迹向哪边弯。再把初速度夹角改为 45°，旋转视角观察螺旋线。':'先只反转电流，再反转磁场。两者都反转后，力的方向和最初相同。把夹角调到 0°，观察力的大小。'
+run=true;speed=1;buttons();update()}
+const fmt=x=>Number(x.toPrecision(4))+'';
+function update(){t=0;let values=[...sliders.querySelectorAll('input')].map(o=>{o.previousSibling.querySelector('b').innerText=o.value+' '+o.dataset.unit;return +o.value})
+B=values[0];I=values[1];v=I*1e5;mass=values[2]*1e-27;let rot=values.at(-1)*Math.PI/180;group.rotation.z=-rot;a=values.at(-2)*Math.PI/180-rot;s=+sign.value;d=+field.value;h=Math.abs(Math.sin(a))<1e-9?0:Math.sin(a);k=Math.abs(Math.cos(a))<1e-9?0:Math.cos(a)
+let f=Math.abs(m?1.6e-19*v*B*h:B*I*.5*h);
+omega=1.6e-19*B/mass;orbit=B?v*Math.abs(h)/omega:0;scale=orbit?1.95/orbit:1;drift=orbit?k/Math.abs(h)*1.95:0
+result.innerHTML=(m?'F = |q|vB sin θ':'F = BIL sin θ')+'<strong>'+(m&&f?fmt(f*1e14)+' × 10⁻¹⁴':fmt(f))+' N</strong>'+(B&&I?'θ = '+Math.round(Math.acos(k*d*(m?1:s))*180/Math.PI)+'°':'θ 未定义')+'　'+(f?(m?'初始':'')+'力沿 '+(s*d*h>0?'+Z':'−Z'):'无磁力')+(m&&orbit?'<br>r = mv⊥ / (|q|B) = '+fmt(orbit*1000)+' mm<br>T = 2πm / (|q|B) = '+fmt(2*Math.PI/omega*1e9)+' ns':'')
+guide.innerText=!f?'当前磁力为零，无需判方向。':m?(s<0?'负电荷：四指与绿色速度箭头反向！':'正电荷：四指与绿色速度箭头同向。'):'四指沿黄色电流箭头，与电子运动方向相反。'
+statusText.innerText=m?(!v?'静止':!orbit?'匀速直线 · 循环演示':k?'螺旋运动 · 轴向跟随':'匀速圆周运动')+' ｜ 自动缩放 · 10 ns/演示秒':'匀强磁场 · 箭头表示方向'
+for(let o of fields){o.visible=!!B;o.position.y=-2.5*d;o.setDirection(V(0,d,0));o.setLength(5,.31,.17);o.line.material.opacity=.18+B*.16}
+bl.visible=!!B;bl.position.set(-3,2.78*d,-2)
+wire.visible=!m;wire.quaternion.setFromUnitVectors(V(0,1,0),V(h,k,0));ball.visible=!!m;ball.material.color.set(s>0?0xff6683:0x709aff)
+D.setColor(m?green:gold);F.visible=fl.visible=!!f;D.visible=!!I;il.visible=!m&&!!I;vl.visible=!!m&&!!I
+path.position.y=0;path.visible=!!m;path.geometry.dispose()
+let span=orbit?Math.min(Math.PI*2,2.4/Math.abs(drift)):1
+path.geometry=new T.BufferGeometry().setFromPoints(Array.from({length:241},(_,i)=>pos(span*i/240,0)))
+}
+function pos(u,center){return orbit?V(1.95*Math.sign(h)*Math.sin(u),drift*(u-center),-s*d*Math.sign(h)*1.95*Math.cos(u)):V(h,k,0).multiplyScalar(v?(u-.5)*5:0)}
+function vec(o,l,base,dir,len){o.position.copy(base);o.setDirection(dir);o.setLength(len,.36,.23);l.position.copy(base).addScaledVector(dir,len+.28)}
+function buttons(){play.innerText=run?'Ⅱ 暂停':'▶ 继续';slow.className=speed===1?'':'on'}
+play.onclick=()=>{run=!run;buttons()};slow.onclick=()=>{speed=speed===1?.25:1;buttons()}
+field.onchange=sign.onchange=sliders.oninput=update
+let last=performance.now()
+function draw(now){if(run)t+=Math.min(.06,(now-last)/1000)*speed;last=now
+let ratio=stage.clientWidth/stage.clientHeight,H=Math.max(4.25,4.35/ratio)/zoom;Object.assign(cam,{left:-H*ratio,right:H*ratio,top:H,bottom:-H});cam.updateProjectionMatrix();cam.position.setFromSphericalCoords(16,Math.PI/2-pitch,yaw);cam.lookAt(0,0,0)
+if(m){let u=orbit?t*omega*1e-8:(t*v*1e-8/.02)%1,base=pos(u,u);ball.position.copy(base)
+if(orbit){let span=Math.min(2*Math.PI,2.4/Math.abs(drift)),start=Math.max(0,u-span);path.position.y=-drift*u;path.geometry.setDrawRange(0,Math.min(241,1+Math.floor(u/span*240)))
+if(start){path.geometry.setFromPoints(Array.from({length:241},(_,i)=>pos(start+i/240*span,u)));path.geometry.attributes.position.needsUpdate=true;path.position.y=0;path.frustumCulled=false}}
+else path.geometry.setDrawRange(0,1+Math.floor(u*240))
+vec(D,vl,base,orbit?V(h*Math.cos(u),k,s*d*h*Math.sin(u)):V(h,k,0),1.42);vec(F,fl,base,V(-Math.sin(u),0,s*d*Math.cos(u)).multiplyScalar(Math.sign(h)||1),1.42)
+clock.innerText=(s>0?'+q':'−q')+' · '+(t*10).toFixed(1)+' ns'
+}else{let dir=V(s*h,s*k,0);vec(D,il,V(0,0,0),dir,3.13);vec(F,fl,V(),V(0,0,s*d*(Math.sign(h)||1)),2.55);dots.forEach((o,i)=>{o.visible=!!I;o.position.copy(dir).multiplyScalar(((i/8+t*I*.07)%1-.5)*5.6);o.position.z+=.15});clock.innerText='L = 0.50 m'}
+if(m)dots.forEach(o=>o.visible=false)
+r.render(scene,cam);requestAnimationFrame(draw)}
+const bank=[
+['导线中电流沿 +X，磁场沿 +Y，安培力指向哪里？','−Z|+Z|+Y',1,'按右手坐标系，+X × +Y = +Z。用左手判断时，让磁场穿入掌心，四指沿 +X，拇指即指向 +Z。'],
+['只把电流反向，安培力怎样变化？（原力非零）','大小不变，方向相反|大小加倍|保持不变',0,'电流方向改变，四指必须反向。磁场和电流大小都不变，夹角变为补角，正弦值不变。'],
+['同时反转电流和磁场，原本非零的安培力会怎样？','反向|变为零|保持不变',2,'反转其中任何一项，力反向一次。连续反向两次，力恢复原方向，大小也不变。'],
+['B = 0.4 T，I = 5 A，L = 0.5 m，夹角 30°。安培力多大？','1 N|0.5 N|2 N',1,'F = BIL sin 30° = 0.4 × 5 × 0.5 × 0.5 N = 0.5 N。只有垂直磁场的分量贡献磁力。'],
+['电子沿 +X 飞入沿 +Y 的磁场，初始磁力指向哪里？','−Z|+Z|−X',0,'正电荷受力沿 +Z。电子带负电，使用左手时四指要沿 −X，因此受力沿 −Z。'],
+['粒子沿磁场反方向射入，仅受磁场作用，将怎样运动？','静止|匀速圆周运动|匀速直线运动',2,'θ = 180°，sin θ = 0，磁力为零。粒子已有速度，因此保持原速度直线运动。'],
+['匀强磁场中的磁力对单个运动电荷做多少功？','正功|零功|负功',1,'磁力始终垂直瞬时速度，功率 F·v = 0。它能改变速度方向，不能改变动能。'],
+['垂直入射，速率加倍，其他条件不变，轨道半径怎样变化？','加倍|减半|不变',0,'由 |q|vB = mv²/r 得 r = mv/(|q|B)。半径正比于速率，速率加倍，半径也加倍。'],
+['非相对论条件下，粒子垂直入射，磁场强度 B 加倍，周期怎样变化？','不变|加倍|减半',2,'T = 2πr/v = 2πm/(|q|B)，与速率无关，与 B 成反比。'],
+['粒子以 45° 角进入匀强磁场，仅受非零磁力作用，轨迹是什么？','抛物线|螺旋线|圆',1,'平行分速度保持不变，垂直分速度产生圆周运动。两种运动叠加形成等螺距螺旋线。']
+]
+let n=0,score=0,done=false
+function ask(){if(n===10){n=score=0}let [q,opts,key,ex]=bank[n];count.innerText='第 '+(n+1)+' / 10 题 · 已答对 '+score+' 题';question.innerText=q;answers.innerHTML='';why.innerText='';next.hidden=true;done=false
+opts.split('|').forEach((x,i)=>{let btn=document.createElement('button');btn.innerText='ABC'[i]+'　'+x;answers.append(btn);btn.onclick=()=>{if(done)return;done=true;score+=+(i===key);btn.className='bad';answers.children[key].className='ok';why.innerText=(i===key?'回答正确！':'正确答案为 '+'ABC'[key]+'。')+ex;count.innerText='第 '+(n+1)+' / 10 题 · 已答对 '+score+' 题';next.hidden=false;next.innerText=n===9?'重新练习':'下一题 →';n++}})}
+next.onclick=ask
+window.onhashchange=()=>mode(location.hash==='#particle'?1:0);window.onhashchange();requestAnimationFrame(draw)
+</script></html>
